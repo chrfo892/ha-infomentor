@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "InfoMentor",
+        "title": "InfoMentor HA",
         "description": "Sign in with your InfoMentor guardian account.",
         "data": {
           "username": "Username",

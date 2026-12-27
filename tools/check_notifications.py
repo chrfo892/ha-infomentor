@@ -10,7 +10,7 @@ from pathlib import Path
 
 import aiohttp
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components" / "infomentor"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components" / "infomentor_ha"))
 
 from api import InfoMentorClient  # noqa: E402
 
