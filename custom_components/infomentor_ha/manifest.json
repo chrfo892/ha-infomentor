@@ -1,6 +1,6 @@
 {
-  "domain": "infomentor",
-  "name": "InfoMentor",
+  "domain": "infomentor_ha",
+  "name": "InfoMentor HA",
   "codeowners": ["@chrfo892"],
   "config_flow": true,
   "documentation": "https://github.com/chrfo892/ha-infomentor",

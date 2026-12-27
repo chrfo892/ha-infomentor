@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import runpy
 import sys
 from datetime import date
 from pathlib import Path
@@ -9,7 +11,7 @@ from unittest.mock import AsyncMock, MagicMock
 import aiohttp
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "custom_components" / "infomentor"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "custom_components" / "infomentor_ha"))
 
 from api import (  # noqa: E402
     HUB,
@@ -21,6 +23,23 @@ from api import (  # noqa: E402
     safe_path_part,
     time_registration_response_summary,
 )
+
+
+def test_integration_domain_and_selectors_are_consistent() -> None:
+    root = Path(__file__).parents[1]
+    integration = root / "custom_components" / "infomentor_ha"
+    manifest = json.loads((integration / "manifest.json").read_text(encoding="utf-8"))
+    constants = runpy.run_path(str(integration / "const.py"))
+    services = (integration / "services.yaml").read_text(encoding="utf-8")
+
+    assert manifest["domain"] == constants["DOMAIN"] == integration.name
+    assert constants["DOMAIN"] == "infomentor_ha"
+    assert constants["STORAGE_KEY"] == "infomentor_ha.seen_files"
+    assert constants["EVENT_NEW_LEARNLOG_MEDIA"] == "infomentor_ha_new_learnlog_media"
+    assert constants["EVENT_NEW_CALENDAR_ATTACHMENT"] == "infomentor_ha_new_calendar_attachment"
+    assert services.count("integration: infomentor_ha") == 3
+    assert "integration: infomentor\n" not in services
+    assert not (root / "custom_components" / "infomentor").exists()
 
 
 def test_parse_swedish_datetime() -> None:

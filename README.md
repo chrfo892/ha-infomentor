@@ -32,8 +32,30 @@ by this project's MIT license. This integration is unofficial.
 
 1. HACS → Integrations → ⋮ → Custom repositories
 2. Add this repository, category **Integration**
-3. Install **InfoMentor**, restart Home Assistant
-4. Settings → Devices & services → Add integration → **InfoMentor**
+3. Install **InfoMentor HA**, restart Home Assistant
+4. Settings → Devices & services → Add integration → **InfoMentor HA**
+
+## Upgrading from `infomentor`
+
+The integration's domain and directory changed from `infomentor` to
+`infomentor_ha` so it can coexist with other InfoMentor integrations. Home
+Assistant does not automatically transfer configuration entries across domains.
+
+1. Back up Home Assistant and note your integration options and automation
+  device, entity, action, and event references.
+2. Before installing another integration that uses `infomentor`, remove this
+  project's old InfoMentor entry and old `custom_components/infomentor`
+  directory. Do not remove another integration's directory or configuration.
+3. Install or update this repository through HACS, restart Home Assistant, and
+  add **InfoMentor HA** with your credentials. Reapply your options.
+4. Update automations and dashboards to use the new devices and entities, the
+  `infomentor_ha.*` actions, and the `infomentor_ha_new_*` events. Device and
+  entity IDs may change; select the new devices in action selectors.
+
+The new domain uses a separate history of previously seen files, so the first
+refresh initializes that history again. Existing downloaded files and the default
+`/media/infomentor` folder are not moved or deleted. The other integration's
+`infomentor` actions and configuration remain separate.
 
 ## Development workflow
 
@@ -58,7 +80,7 @@ Home Assistant. When it is ready, open a second pull request from `beta` into
 `main`.
 
 For a release, update the integration version in
-`custom_components/infomentor/manifest.json`, merge the release PR into `main`,
+`custom_components/infomentor_ha/manifest.json`, merge the release PR into `main`,
 and create a GitHub **Release** (not only a tag) using the same version tag:
 
 ```powershell
@@ -79,7 +101,7 @@ HACS also checks GitHub repository metadata. Set a repository description and
 topics (for example, `home-assistant`, `hacs`, and `infomentor`) using the About
 settings on GitHub. GitHub must recognize the MIT license on the default branch;
 a license added only on `beta` may not be recognized until it reaches `main`.
-The integration includes its icon in `custom_components/infomentor/brand/`.
+The integration includes its icon in `custom_components/infomentor_ha/brand/`.
 
 The test suite currently covers pure client/model logic and runs without
 InfoMentor credentials. Live API checks should be run locally only; never add
@@ -147,14 +169,14 @@ automation:
 The entity is unavailable on days off, when the school is closed, and for pupils
 without the time registration module, so it will not nag on weekends.
 
-## Service: `infomentor.set_time_registration_comment`
+## Service: `infomentor_ha.set_time_registration_comment`
 
 This service writes a parent comment back to the InfoMentor time registration
 view. Pick one or more pupil devices, optionally choose a date, and enter the
 comment text:
 
 ```yaml
-action: infomentor.set_time_registration_comment
+action: infomentor_ha.set_time_registration_comment
 data:
   device_id: ["<pupil device>"]
   date: "2026-09-02"
@@ -174,8 +196,8 @@ staff.
 
 | Event | Fired when |
 | --- | --- |
-| `infomentor_new_learnlog_media` | A new learnlog image appears |
-| `infomentor_new_calendar_attachment` | A new calendar attachment (weekly letter PDF) appears |
+| `infomentor_ha_new_learnlog_media` | A new learnlog image appears |
+| `infomentor_ha_new_calendar_attachment` | A new calendar attachment (weekly letter PDF) appears |
 
 Event data: `pupil_id`, `pupil_name`, `file_id`, `filename`, `entry_id`,
 `entry_title`, `entry_date`, `path`. `path` is the saved file when automatic
@@ -215,14 +237,14 @@ children's photos.
 Learnlog photos cover both individual posts and group posts. Files are recorded
 by id, so a file is downloaded only once even if the post is edited later.
 
-## Service: `infomentor.download_backlog`
+## Service: `infomentor_ha.download_backlog`
 
 Automatic download only covers posts that appear after installation. To archive
 older material - for example a preschool portfolio before the child leaves -
-call `infomentor.download_backlog` once with a date range:
+call `infomentor_ha.download_backlog` once with a date range:
 
 ```yaml
-action: infomentor.download_backlog
+action: infomentor_ha.download_backlog
 data:
   start_date: "2023-01-01"
   end_date: "2026-09-01"
@@ -240,14 +262,14 @@ and the path to the configured download folder. The service returns
 Start with a small `limit` to confirm the files land where you expect - a full
 backlog can be several hundred files and takes a while.
 
-## Service: `infomentor.get_learnlog_posts`
+## Service: `infomentor_ha.get_learnlog_posts`
 
 Returns individual and group learnlog posts within an inclusive date range,
 without downloading files. This is intended for Node-RED flows that need the
 post title and image ids before choosing how to build albums or archive files.
 
 ```yaml
-action: infomentor.get_learnlog_posts
+action: infomentor_ha.get_learnlog_posts
 data:
   start_date: "2026-09-01"
   end_date: "2026-09-30"
@@ -261,11 +283,11 @@ as the latest learnlog sensor: `title`, `description`, `description_html`,
 `pupil_name`, `scope` (`individual` or `group`), and `group_name`.
 
 Each item in `files` includes a `file_id` and `filename`. Pass that `file_id`
-to `infomentor.download_file` in the same Home Assistant run to download that
+to `infomentor_ha.download_file` in the same Home Assistant run to download that
 specific image. The returned post title is then available for an album name in
 your Google Photos flow.
 
-## Service: `infomentor.download_file`
+## Service: `infomentor_ha.download_file`
 
 InfoMentor file URLs carry no token — they only work on the integration's
 logged-in session, so a generic downloader cannot fetch them. This service does
@@ -291,9 +313,9 @@ automation:
   - alias: Archive new preschool photos
     triggers:
       - trigger: event
-        event_type: infomentor_new_learnlog_media
+        event_type: infomentor_ha_new_learnlog_media
     actions:
-      - action: infomentor.download_file
+      - action: infomentor_ha.download_file
         data:
           file_id: "{{ trigger.event.data.file_id }}"
       - action: notify.mobile_app

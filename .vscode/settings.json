@@ -1,0 +1,7 @@
+{
+    "python.analysis.extraPaths": [
+        "c:\\Users\\calstro\\.vscode\\extensions\\altium.developer-0.5.0\\python\\SandboxProcess",
+        "c:\\Users\\calstro\\.vscode\\extensions\\altium.developer-0.5.0\\python\\SandboxProcess\\.deps",
+        "c:\\Users\\calstro\\.vscode\\extensions\\altium.developer-0.5.0\\python"
+    ]
+}

@@ -7,7 +7,7 @@ download_file:
   fields:
     file_id:
       name: File ID
-      description: File id from an infomentor_new_* event or a sensor attribute.
+      description: File id from an infomentor_ha_new_* event or a sensor attribute.
       required: true
       example: 18727886
       selector:
@@ -54,7 +54,7 @@ download_backlog:
       required: false
       selector:
         device:
-          integration: infomentor
+          integration: infomentor_ha
           multiple: true
     pupil_id:
       name: Pupil IDs
@@ -98,7 +98,7 @@ get_learnlog_posts:
   name: Get learnlog posts
   description: >-
     Return individual and group learnlog posts for a date range. Returned image
-    file ids can be passed to infomentor.download_file during this HA session.
+    file ids can be passed to infomentor_ha.download_file during this HA session.
   fields:
     start_date:
       name: Start date
@@ -118,7 +118,7 @@ get_learnlog_posts:
       required: false
       selector:
         device:
-          integration: infomentor
+          integration: infomentor_ha
           multiple: true
     pupil_id:
       name: Pupil IDs
@@ -143,7 +143,7 @@ set_time_registration_comment:
       required: true
       selector:
         device:
-          integration: infomentor
+          integration: infomentor_ha
           multiple: true
     date:
       name: Date

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-DOMAIN = "infomentor"
+DOMAIN = "infomentor_ha"
 
 CONF_SCAN_MINUTES = "scan_minutes"
 DEFAULT_SCAN_MINUTES = 30
